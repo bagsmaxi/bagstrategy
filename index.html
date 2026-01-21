@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src https://mainnet.helius-rpc.com https://api.dexscreener.com;">
+    <title>Bags Strategy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0d1421;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-bottom: 1px solid #1e2a3a;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .tagline {
+            color: #808a9d;
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+            color: #808a9d;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #1e2a3a;
+            border-top-color: #3861fb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .table-container {
+            background: #0d1421;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0d1421;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #808a9d;
+            border-bottom: 1px solid #1e2a3a;
+            position: sticky;
+            top: 0;
+        }
+
+        th:first-child {
+            padding-left: 20px;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #1e2a3a;
+            font-size: 0.95rem;
+        }
+
+        td:first-child {
+            padding-left: 20px;
+        }
+
+        tr:hover {
+            background: #171d29;
+        }
+
+        .token-rank {
+            color: #808a9d;
+            font-weight: 500;
+            width: 40px;
+        }
+
+        .token-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .token-image {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #1e2a3a;
+        }
+
+        .token-name-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .token-name {
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .token-name:hover {
+            color: #3861fb;
+        }
+
+        .token-symbol {
+            color: #808a9d;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .market-cap {
+            font-weight: 500;
+        }
+
+        .price {
+            font-weight: 500;
+        }
+
+        .change-positive {
+            color: #16c784;
+            font-weight: 500;
+        }
+
+        .change-negative {
+            color: #ea3943;
+            font-weight: 500;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3861fb;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2d4fd6;
+        }
+
+        .btn-secondary {
+            background: #1e2a3a;
+            color: #808a9d;
+        }
+
+        .btn-secondary:hover {
+            background: #2a3a4d;
+            color: #fff;
+        }
+
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #ea3943;
+        }
+
+        .no-data {
+            color: #808a9d;
+            font-size: 0.85rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #808a9d;
+            font-size: 0.8rem;
+            border-top: 1px solid #1e2a3a;
+        }
+
+        footer a {
+            color: #3861fb;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 700px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bags Strategy</h1>
+            <p class="tagline">"If he claims bro we go to millions"</p>
+        </header>
+
+        <div id="content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading tokens...</p>
+            </div>
+        </div>
+
+        <footer>
+            Data provided by DexScreener | <a href="https://bags.fm" target="_blank">bags.fm</a>
+        </footer>
+    </div>
+
+    <script>
+        const WALLET_ADDRESS = '4NuyVgRJGVbJnDsTjWNG4KFtvxxeM3LvmSKM2EMYPZNN';
+        const HELIUS_RPC = 'https://mainnet.helius-rpc.com/?api-key=698db185-d117-4f77-83b0-8722f984e66b';
+
+        // Sanitize text to prevent XSS attacks
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Validate and sanitize image URLs
+        function sanitizeImageUrl(url) {
+            if (!url) return '';
+            try {
+                const parsed = new URL(url);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return url;
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        // Generate fallback SVG for token image
+        function getFallbackSvg(letter) {
+            const safeLetter = escapeHtml(letter || '?').charAt(0);
+            return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#1e2a3a" width="100" height="100"/><text x="50" y="55" text-anchor="middle" fill="#808a9d" font-size="40">${safeLetter}</text></svg>`)}`;
+        }
+
+        async function fetchPortfolio() {
+            try {
+                // Fetch token accounts
+                const tokenResponse = await fetch(HELIUS_RPC, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: 'token-accounts',
+                        method: 'getTokenAccountsByOwner',
+                        params: [
+                            WALLET_ADDRESS,
+                            { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' },
+                            { encoding: 'jsonParsed' }
+                        ]
+                    })
+                });
+
+                const tokenData = await tokenResponse.json();
+
+                if (tokenData.error) {
+                    throw new Error(tokenData.error.message);
+                }
+
+                const accounts = tokenData.result?.value || [];
+                const tokens = [];
+
+                for (const account of accounts) {
+                    const info = account.account.data.parsed.info;
+                    const balance = info.tokenAmount.uiAmount;
+
+                    if (balance > 0) {
+                        tokens.push({
+                            mint: info.mint,
+                            balance: balance,
+                            decimals: info.tokenAmount.decimals
+                        });
+                    }
+                }
+
+                // Fetch token metadata using Helius DAS API
+                if (tokens.length > 0) {
+                    const metadataResponse = await fetch(HELIUS_RPC, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            jsonrpc: '2.0',
+                            id: 'metadata',
+                            method: 'getAssetBatch',
+                            params: {
+                                ids: tokens.map(t => t.mint)
+                            }
+                        })
+                    });
+
+                    const metadataData = await metadataResponse.json();
+                    const metadata = metadataData.result || [];
+
+                    tokens.forEach((token) => {
+                        const meta = metadata.find(m => m?.id === token.mint);
+                        if (meta) {
+                            token.name = meta.content?.metadata?.name || 'Unknown Token';
+                            token.symbol = meta.content?.metadata?.symbol || token.mint.slice(0, 6);
+                            token.image = meta.content?.links?.image || meta.content?.files?.[0]?.uri || '';
+                        } else {
+                            token.name = 'Unknown Token';
+                            token.symbol = token.mint.slice(0, 6);
+                            token.image = '';
+                        }
+                    });
+
+                    // Fetch market data from DexScreener
+                    await fetchMarketData(tokens);
+                }
+
+                renderTokens(tokens);
+
+            } catch (error) {
+                console.error('Error fetching portfolio:', error);
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        <p>Error loading portfolio. Please try again later.</p>
+                        <p style="font-size: 0.8rem; margin-top: 10px;">${escapeHtml(error.message)}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function fetchMarketData(tokens) {
+            // Fetch data for each token from DexScreener
+            const promises = tokens.map(async (token) => {
+                try {
+                    const response = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${token.mint}`);
+                    const data = await response.json();
+
+                    if (data.pairs && data.pairs.length > 0) {
+                        // Get the pair with highest liquidity
+                        const bestPair = data.pairs.reduce((best, current) => {
+                            return (current.liquidity?.usd || 0) > (best.liquidity?.usd || 0) ? current : best;
+                        }, data.pairs[0]);
+
+                        token.price = parseFloat(bestPair.priceUsd) || 0;
+                        token.marketCap = bestPair.marketCap || bestPair.fdv || 0;
+                        token.priceChange24h = parseFloat(bestPair.priceChange?.h24) || 0;
+                        token.volume24h = bestPair.volume?.h24 || 0;
+                        token.liquidity = bestPair.liquidity?.usd || 0;
+                    }
+                } catch (err) {
+                    console.error(`Error fetching market data for ${token.symbol}:`, err);
+                }
+            });
+
+            await Promise.all(promises);
+        }
+
+        function formatNumber(num, decimals = 2) {
+            if (!num || num === 0) return '-';
+            if (num >= 1e9) return '$' + (num / 1e9).toFixed(decimals) + 'B';
+            if (num >= 1e6) return '$' + (num / 1e6).toFixed(decimals) + 'M';
+            if (num >= 1e3) return '$' + (num / 1e3).toFixed(decimals) + 'K';
+            return '$' + num.toFixed(decimals);
+        }
+
+        function formatPrice(price) {
+            if (!price || price === 0) return '-';
+            if (price < 0.00001) return '$' + price.toExponential(2);
+            if (price < 0.01) return '$' + price.toFixed(6);
+            if (price < 1) return '$' + price.toFixed(4);
+            return '$' + price.toFixed(2);
+        }
+
+        function renderTokens(tokens) {
+            if (tokens.length === 0) {
+                document.getElementById('content').innerHTML = `
+                    <div class="loading">
+                        <p>No tokens found in this wallet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by market cap (ascending), tokens without market cap at the end
+            tokens.sort((a, b) => {
+                if (!a.marketCap && !b.marketCap) return 0;
+                if (!a.marketCap) return 1;
+                if (!b.marketCap) return -1;
+                return a.marketCap - b.marketCap;
+            });
+
+            const html = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>24h %</th>
+                                <th>Market Cap</th>
+                                <th>Volume (24h)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tokens.map((token, index) => `
+                                <tr>
+                                    <td class="token-rank">${index + 1}</td>
+                                    <td>
+                                        <div class="token-name-cell">
+                                            <img
+                                                src="${sanitizeImageUrl(token.image) || getFallbackSvg(token.symbol)}"
+                                                alt="${escapeHtml(token.name)}"
+                                                class="token-image"
+                                                onerror="this.onerror=null; this.src='${getFallbackSvg(token.symbol)}';"
+                                            >
+                                            <div class="token-name-info">
+                                                <span class="token-name">${escapeHtml(token.name)}</span>
+                                                <span class="token-symbol">${escapeHtml(token.symbol)}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="${token.priceChange24h >= 0 ? 'change-positive' : 'change-negative'}">
+                                        ${token.priceChange24h ? (token.priceChange24h >= 0 ? '+' : '') + token.priceChange24h.toFixed(2) + '%' : '-'}
+                                    </td>
+                                    <td class="market-cap">${formatNumber(token.marketCap)}</td>
+                                    <td>${formatNumber(token.volume24h)}</td>
+                                    <td class="actions">
+                                        <a href="https://bags.fm/${token.mint}" target="_blank" class="btn btn-primary">Bags.fm</a>
+                                        <a href="https://dexscreener.com/solana/${token.mint}" target="_blank" class="btn btn-secondary">Chart</a>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // Load portfolio on page load
+        fetchPortfolio();
+    </script>
+</body>
+</html>
