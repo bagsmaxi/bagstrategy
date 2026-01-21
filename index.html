@@ -30,19 +30,42 @@
             padding: 40px 0 30px;
             border-bottom: 1px solid #1e2a3a;
             margin-bottom: 30px;
+            position: relative;
         }
 
         h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
             color: #fff;
+            letter-spacing: -1px;
         }
 
         .tagline {
-            color: #808a9d;
-            font-size: 0.95rem;
+            color: #a0aec0;
+            font-size: 1.3rem;
             font-style: italic;
+            font-weight: 600;
+        }
+
+        .launch-btn {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #16c784, #10b981);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(22, 199, 132, 0.4);
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 199, 132, 0.6);
         }
 
         .loading {
@@ -247,6 +270,7 @@
         <header>
             <h1>Bags Strategy</h1>
             <p class="tagline">"If he claims bro we go to millions"</p>
+            <a href="https://bags.fm/?ref=devloyer" target="_blank" class="launch-btn">Launch on Bags</a>
         </header>
 
         <div id="content">
